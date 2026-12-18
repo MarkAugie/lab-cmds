@@ -38,5 +38,6 @@ END {
   print ""
   printf "  %-30s %-22s %s\n", "SLOT  GPU", "OLD gpu mem fan", "NEW gpu mem fan"
   for (i=1;i<=m;i++) { k=t[i]
-    printf "  %-30s %-22s %s\n", k, temp[1,k], temp[2,k] }
+    x=(temp[1,k]!=temp[2,k]) ? "*" : " "
+    printf "%s %-30s %-22s %s\n", x, k, temp[1,k], temp[2,k] }
 }' "$1" "$2"

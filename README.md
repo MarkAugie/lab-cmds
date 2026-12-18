@@ -25,3 +25,4 @@ bash gpu-check.sh morning
 Notes for Intel Arc Pro B-series cards: each card has a small PCIe switch on
 board. Only the card port facing the slot (`8086:e2ff`) shows the real link
 speed; the GPU itself always reports 2.5 GT/s x1. Error counts reset at reboot.
+Run the scripts as yourself, not with `sudo bash`; they ask for sudo when needed.
