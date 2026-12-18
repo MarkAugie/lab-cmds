@@ -12,6 +12,7 @@ logs, or output from work machines.
 | `gpu-check.sh [label]` | Link speed and PCIe error count per GPU slot, errors in the kernel log, GPU temperature and fan (3 reads). Run it before and after every change. |
 | `gpu-inventory.sh` | Snapshot for tickets: board, BIOS, OS, kernel, driver, firmware, which card is in which physical slot, current and max link. |
 | `gpu-compare.sh OLD NEW` | Compares two `gpu-check.sh` reports and marks what changed. |
+| `gpu-power.sh [seconds]` | Average power draw of each GPU over a few seconds (default 2). Spots a card that is not idling. |
 
 ## Use
 
