@@ -18,6 +18,10 @@ logs, or output from work machines.
 
 `lambda/nv.sh` is a menu of read-only commands: live GPU view, heat, slowdown
 reasons, errors, links, machine details, benchmark logs. It saves nothing.
+It only asks questions (`nvidia-smi` queries, `docker ps` and `docker logs`,
+the kernel log). Where it needs sudo it uses `sudo -n`, which never stops to ask
+for a password; a command that can't read something says so instead of showing
+nothing. The one trace it leaves is sudo's own line in the system's auth log.
 The scripts above are for Intel Arc cards and won't find an NVIDIA GPU.
 
 ```bash
