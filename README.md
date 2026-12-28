@@ -14,6 +14,19 @@ logs, or output from work machines.
 | `gpu-compare.sh OLD NEW` | Compares two `gpu-check.sh` reports and marks what changed. |
 | `gpu-power.sh [seconds]` | Average power draw of each GPU over a few seconds (default 2). Spots a card that is not idling. |
 
+## NVIDIA machines (rented cloud GPUs)
+
+`lambda/nv.sh` is a menu of read-only commands: live GPU view, heat, slowdown
+reasons, errors, links, machine details, benchmark logs. It saves nothing.
+The scripts above are for Intel Arc cards and won't find an NVIDIA GPU.
+
+```bash
+git clone --depth 1 https://github.com/MarkAugie/lab-cmds.git ~/lab-cmds
+alias nv='bash ~/lab-cmds/lambda/nv.sh'
+nv          # the menu
+nv heat
+```
+
 ## Use
 
 ```bash
