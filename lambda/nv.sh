@@ -9,7 +9,7 @@ need() { command -v "$1" >/dev/null || { echo "$1 not found on this machine."; e
 dk() {
   if docker info >/dev/null 2>&1; then docker "$@"
   elif sudo -n true 2>/dev/null; then sudo -n docker "$@"
-  else echo "Could not run docker: this user isn't in the docker group, and sudo wants a password."; return 1; fi
+  else echo "Could not run docker as this user, and sudo wants a password."; return 1; fi
 }
 
 # One unknown field name makes nvidia-smi refuse the whole query, and the names
@@ -62,9 +62,9 @@ errors) need nvidia-smi
         printf '%s\n' "$rows" | grep -qE 'Error|Pending|Failure' ||
           rows=$(nvidia-smi -q -d PAGE_RETIREMENT 2>/dev/null | grep -E '^GPU |Bit ECC|Pending')
         if printf '%s\n' "$rows" | grep -qE 'Error|Pending|Failure|Bit ECC'; then echo "$rows"; else echo "Not reported by this driver or card."; fi
-        echo "== NVIDIA errors in the kernel log (Xid)"
+        echo "== NVIDIA errors in the kernel log (Xid, and SXid from NVLink switches)"
         # the exit status is klog's own: did the log get read at all?
-        if xid=$(klog | grep 'NVRM: Xid' | tail -20; exit "${PIPESTATUS[0]}"); then
+        if xid=$(klog | grep -E 'NVRM: Xid|SXid' | tail -20; exit "${PIPESTATUS[0]}"); then
           if [ -n "$xid" ]; then echo "$xid"; else echo "None found in the current kernel log."; fi
         else echo "Could not read the kernel log (tried dmesg and sudo -n dmesg). This is NOT an all-clear."; exit 1; fi ;;
 links)  need nvidia-smi
@@ -73,8 +73,8 @@ links)  need nvidia-smi
         echo "== NVLink"
         nvidia-smi nvlink --status 2>/dev/null | grep . || echo "No NVLink reported."
         echo "== Fabric"
-        # each card's "GPU ..." line, then its Fabric line and the 3 lines under it
-        nvidia-smi -q | awk '/^GPU /{g=$0} /Fabric/{print g; n=4} n>0{print; n--}' | grep . ||
+        # each card's "GPU ..." line, its Fabric heading, and only the State, Status and CliqueId lines under it
+        nvidia-smi -q | awk '/^GPU /{g=$0} /^ +Fabric *$/{print g; print; f=1; next} f&&/^ +(State|Status|CliqueId) /{print; next} {f=0}' | grep . ||
           echo "No fabric section reported. Normal on older drivers and on cards without NVSwitch." ;;
 box)    echo "OS:      $(. /etc/os-release 2>/dev/null; echo "${PRETTY_NAME:-unknown}")"
         echo "Kernel:  $(uname -r)"
